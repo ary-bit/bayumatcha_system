@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock History</title>
+  <meta name="description" content="Bayu Matcha Stock System is created to track current availability of stocks, including ingredients and disposable items.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="image/logo_bayu2.png">
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icon-->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: "Quicksand", sans-serif;
+            font-optical-sizing: auto;
+            font-style: normal;
+        }
+        .navbar-custom {
+            background: #ACAF59;
+            background: linear-gradient(43deg, rgba(172, 175, 89, 1) 71%, rgba(245, 172, 200, 1) 100%);
+        }
+        .dark-mode-toggle {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+        .dark-mode-toggle:hover {
+            opacity: 0.7;
+        }
+        .btn-overview {
+            background-color: transparent;
+            color: #6A4A34;
+            border: 2px solid #6A4A34;
+            transition: all 0.3s ease;
+        }
+        .btn-overview:hover {
+            background-color:#6A4A34;
+            color: white;
+        }
+       .chart-container {
+            width: 100%;
+            max-width: 600px;
+            max-height: 400px;
+            margin: auto;
+            position: relative;
+        }
+        #chart {
+            width: 100% ;
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Top Bar Menu -->
+<nav class="navbar navbar-expand-lg navbar-custom">
+  <div class="container">
+    <img src="image/logo_bayu2.png" class="img-fluid me-2" href="dashboard.html"alt="Bayu Matcha Logo" width="45">
+      <a class="navbar-brand" href="dashboard.html">BMSS</a>
+
+  <!--Burger Menu-->
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+  <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+    <li class="nav-item">
+      <a class="nav-link" aria-current="page" href="dashboard.html">Dashboard</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="recipe.html">Recipe</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="supplier.html">Supplier</a>
+    </li>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        Stock
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="newstock.html">New Stock</a></li>
+            <li><a class="dropdown-item" href="history.html">History</a></li>
+          </ul>
+    <li class="nav-item">
+      <a class="nav-link text-danger" href="index.html" onclick="return confirm('Are you sure you want to log out?');">Log Out</a>
+    </li>
+    </div>
+      <div class="d-flex">
+        <button class="dark-mode-toggle" id="darkModeToggle" title="Toggle Dark Mode">
+        <i class="bi bi-moon-stars-fill" id="darkModeIcon"></i>
+        </button>
+      </div>
+    </ul>
+</nav>
+
+  <!--- History Page-->
+  <div class="container text-center my-4">
+    <h2>Stock Purchase History</h2>
+
+    <!-- Buttons to select month -->
+    <div class="container text-center mt-4 mb-4">
+    <a onclick="showHistory('3m')" class="btn btn-overview mt-2">Last 3 Months</a>
+    <a onclick="showHistory('6m')" class="btn btn-overview mt-2">Last 6 Months</a>
+    <a onclick="showHistory('12m')" class="btn btn-overview mt-2">Last 12 Months</a>
+    </div>
+
+    <div class="chart-container" style="max-width:600px; max-height:400px; margin:auto;">
+        <canvas id="chart"></canvas>
+    </div>
+
+    <div class="container text-center mt-4 mb-4">
+      <p id="total" class="fw-bold mt-2"></p>
+
+      <button class="btn btn-success btn-sm mb-3">Add Item</button> 
+
+      <table class="table table-responsive table-bordered w-100 mx-auto" style="max-width:900px;">
+          <thead>
+              <tr>
+                  <th>No</th>
+                  <th>Item</th>
+                  <th>Unit</th>
+                  <th>Bill (RM)</th>
+                  <th>Action</th>
+              </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+      </table>
+  </div>
+</div>
+
+<!--Toast--->
+<div class="toast position-fixed bottom-0 end-0 m-2" role="alert" aria-live="assertive" aria-atomic="true">
+  <div class="toast-header p-2 small">
+    <strong class="me-auto">Report any issues here!</strong>
+    <button type="button" class="btn-close btn-sm" data-bs-dismiss="toast" aria-label="Close"></button>
+  </div>
+  <div class="toast-body d-flex justify-content-center align-items-center p-2">
+    <img src="image/qr_code.jpg" class="img-fluid" alt="QR Code Feedback" width="150">
+  </div>
+</div>
+
+<!-- Bootstrap JS Bundle-->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  //Light/Dark Mode
+  const darkModeToggle = document.getElementById('darkModeToggle');
+  const darkModeIcon = document.getElementById('darkModeIcon');
+  const htmlElement = document.documentElement;
+
+  const currentTheme = localStorage.getItem('theme') || 'light';
+  htmlElement.setAttribute('data-bs-theme', currentTheme);
+  updateIcon(currentTheme);
+  //Toggle dark mode
+  darkModeToggle.addEventListener('click', ()=>{
+    const currentTheme = htmlElement.getAttribute('data-bs-theme');
+    const newTheme = currentTheme == 'light' ? 'dark' : 'light';
+    htmlElement.setAttribute('data-bs-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateIcon(newTheme);
+  });
+
+  function updateIcon(theme){
+    if(theme === 'dark'){
+      darkModeIcon.className = 'bi bi-sun-fill';
+    } else{
+      darkModeIcon.className = 'bi bi-moon-stars-fill';
+    }
+  }
+
+  //Chart
+  let data = {
+      '3m': { total: 23397.6, items: [{ no: 1, item: "Taro Powder", unit: 50, bill: 988 }, { no: 2, item: "Caramel Syrup", unit: 20, bill: 418.5 }, { no: 3, item: "Sugar Syrup", unit: 100, bill: 3510 }, { no: 4, item: "Banana Syrup", unit: 30, bill: 1007.5 }, { no: 5, item: "Fullmilk", unit: 200, bill: 5980.6 }, { no: 6, item: "Oatmilk", unit: 150, bill: 10428 }, { no: 7, item: "Strawberry Syrup", unit: 25, bill: 1050 }, { no: 8, item: "Disposal Items", unit: 10, bill: 15 }] },
+      '6m': { total: 17345, items: [{ no: 1, item: "Taro Powder", unit: 70, bill: 1404 }, { no: 2, item: "Caramel Syrup", unit: 10, bill: 186 }, { no: 3, item: "Sugar Syrup", unit: 120, bill: 3623.9 }, { no: 4, item: "Banana Syrup", unit: 35, bill: 1040 }, { no: 5, item: "Fullmilk", unit: 180, bill: 3366 }, { no: 6, item: "Oatmilk", unit: 130, bill: 7110 }, { no: 7, item: "Strawberry Syrup", unit: 15, bill: 600 }, { no: 8, item: "Disposal Items", unit: 10, bill: 15 }] },
+      '12m': { total: 14305.7, items: [{ no: 1, item: "Taro Powder", unit: 30, bill: 598 }, { no: 2, item: "Caramel Syrup", unit: 40, bill: 806 }, { no: 3, item: "Sugar Syrup", unit: 80, bill: 2672 }, { no: 4, item: "Banana Syrup", unit: 45, bill: 1332.5 }, { no: 5, item: "Fullmilk", unit: 220, bill: 5623.2 }, { no: 6, item: "Oatmilk", unit: 60, bill: 1659 }, { no: 7, item: "Strawberry Syrup", unit: 50, bill: 1600 }, { no: 8, item: "Disposal Items", unit: 10, bill: 15 }] }
+  };
+
+  let chart; 
+
+  function showHistory(month) {
+      let monthData = data[month]; 
+      let html = ""; 
+      for (let i = 0; i < monthData.items.length; i++) { 
+          let it = monthData.items[i]; 
+          html += "<tr>"; 
+          html += "<td>" + it.no + "</td>"; 
+          html += "<td>" + it.item + "</td>"; 
+          html += "<td>" + it.unit + "</td>"; 
+          html += "<td>RM " + it.bill.toFixed(2) + "</td>"; 
+          html += "<td>"; 
+          html += "<button type='button' class='btn btn-primary btn-sm'><i class='bi bi-pen'></i></button>";
+          html += "<button type='button' class='btn btn-danger btn-sm'><i class='bi bi-trash'></i></button>";  
+          html += "</td>"; 
+          html += "</tr>"; 
+      }
+      document.getElementById("tableBody").innerHTML = html; 
+      document.getElementById("total").innerHTML = "Total Spent : RM " + monthData.total.toFixed(2); 
+
+      let itemLabels = []; 
+      let itemBills = []; 
+      for (let i = 0; i < monthData.items.length; i++) {
+          itemLabels.push(monthData.items[i].item); 
+          itemBills.push(monthData.items[i].bill); 
+      }
+      chart.data.labels = itemLabels; 
+      chart.data.datasets[0].data = itemBills; 
+      chart.update(); 
+  }
+
+  chart = new Chart(document.getElementById("chart"), {
+      type: "pie",
+      data: {
+          labels: [], 
+          datasets: [{
+              data: [], 
+              backgroundColor: ["#4e79a7", "#59a14f", "#f28e2b", "#e15759", "#76b7b2", "#edc949", "#ff9da7", "#9c755f"] 
+          }]
+      },
+      options: { 
+        responsive: true,
+        maintainAspectRatio: false, 
+        plugins: { 
+            legend: { 
+                position: "bottom",
+                labels: {
+                    boxWidth: 20,
+                    padding: 10
+                  }
+              } 
+          } 
+      } 
+  });
+  showHistory('3m'); 
+
+  //Toast Box
+  document.addEventListener("DOMContentLoaded", function () {
+  var toastEl = document.querySelector('.toast');
+  var toast = new bootstrap.Toast(toastEl);
+  toast.show();
+  });
+
+  document.querySelectorAll('tbody tr').forEach(row => {
+  const dateCell = row.cells[1]; // assuming 2nd column is Date
+  dateCell.textContent = formatDateToDDMMYYYY(dateCell.textContent);
+  });
+  </script>
+
+<!-- Footer -->
+<footer class="text-center py-2 bottom">
+  &copy; 2025 Bayu Matcha. All Right Reserved.
+</footer>
+
+</body>
+</html>
